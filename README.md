@@ -1,6 +1,6 @@
-# Caduceus RUA ☤
+<h1 align="center">Caduceus RUA ☤</h1>
 
-**Learn a skill on one robot arm. Run it on another.**
+<p align="center">Learn a skill on one robot arm. Run it on another.</p>
 
 Caduceus brings the **Hermes Agent loop** to robotics. When a robot gets stuck, Caduceus records the failure, tries a fix in simulation, and saves it as a skill once it passes replay. An SO-101 and a UR5e can use that same skill to move a block into a tray, adjusting the moves to where the objects are and how each arm grips the block.
 
