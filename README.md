@@ -18,6 +18,8 @@ https://github.com/user-attachments/assets/fa313518-7f69-4ecb-85bd-1a02fd09b736
 
 Both arms run the same [pick-and-place skill](examples/mujoco_sim/skills/verified/pick_and_place_obstacle/) in MuJoCo. The UR5e benchmark’s model calls the same local transfer tool used by the UR5e in the video. To see the runner resolve waypoints for different starting positions, add `--so101-seed 16 --ur5e-seed 23` to the offline quickstart. [Demo runner](examples/mujoco_sim/verify_skill_transfer.py)
 
+In the UR5e clip, the block falls into the tray before the arm finishes descending. The scorer counts a placement when the block is released and settles in the tray with zero obstacle contacts.
+
 ## How it works
 
 1. **Bind the skill to the scene.** The procedure describes the task. The runner reads the current block, tray, and obstacle poses and uses the [SO-101](examples/mujoco_sim/skills/verified/pick_and_place_obstacle/embodiments/so101.yaml) or [UR5e](examples/mujoco_sim/skills/verified/pick_and_place_obstacle/embodiments/ur5e.yaml) binding to resolve the arm’s waypoints.
