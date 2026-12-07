@@ -27,23 +27,15 @@ On five held-out UR5e layouts, **Sol with v3 and local feedback passed 5/5 in 2.
 | [![SO-101 picks and places a block in MuJoCo](docs/demos/so101.jpg)](docs/demos/so101.mp4) | [![UR5e picks and places a block in MuJoCo](docs/demos/ur5e.jpg)](docs/demos/ur5e.mp4) |
 | [SO-101 demo (MP4)](docs/demos/so101.mp4) | [UR5e demo (MP4)](docs/demos/ur5e.mp4) |
 
-Both clips run the same canonical [pick-and-place skill](examples/mujoco_sim/skills/verified/pick_and_place_obstacle/) through the station in MuJoCo. [SO-101](examples/mujoco_sim/skills/verified/pick_and_place_obstacle/embodiments/so101.yaml) inherits the shared procedure. [UR5e](examples/mujoco_sim/skills/verified/pick_and_place_obstacle/embodiments/ur5e.yaml) applies its own jaw orientation and waypoints. Both runs finished with **zero obstacle contacts and zero model calls**.
+Both clips execute the same verified [pick-and-place skill](examples/mujoco_sim/skills/verified/pick_and_place_obstacle/) in MuJoCo. The local runner reads the live block, tray, and obstacle poses, then resolves the skill’s waypoints using [`so101.yaml`](examples/mujoco_sim/skills/verified/pick_and_place_obstacle/embodiments/so101.yaml) or [`ur5e.yaml`](examples/mujoco_sim/skills/verified/pick_and_place_obstacle/embodiments/ur5e.yaml). It sends those moves through the station and checks grasp and placement from simulator feedback. Both arms placed the block with zero obstacle contacts.
+
+The UR5e benchmark’s model calls the same local transfer tool that the demo invokes directly. To see the runner recompute waypoints for new starting positions, add `--so101-seed 16 --ur5e-seed 23` to the offline quickstart. [Demo runner source](examples/mujoco_sim/verify_skill_transfer.py)
 
 ## The learning loop
 
-```mermaid
-flowchart LR
-    A["Run with a skill"] --> B["Record the episode"]
-    B -->|Bailout| C["Recover in a MuJoCo twin"]
-    C --> D{"Replay passes?"}
-    D -->|Yes| E["Promote the skill or override"]
-    D -->|Revise| C
-    E --> A
-```
+![Live scene observations and the arm profile resolve a verified skill. A bailout records the scene for twin recovery, replay, and promotion into the verified catalog.](docs/demos/skill-loop.svg)
 
-SQLite records execution outcomes and state revisions. A successful twin recovery supplies a draft. Promotion requires a collision-free replay that satisfies the task postconditions. Embodiment overrides also get a regression check on the source arm.
-
-Each arm loads the same procedure with its own bindings. The Rust station owns motion admission and joint limits. [Safety invariants](docs/control-invariants.md)
+Recovery starts after a bailout. Passing drafts return to the verified catalog for future episodes. The Rust station owns motion admission and joint limits throughout. [Safety invariants](docs/control-invariants.md)
 
 ## Benchmarks
 

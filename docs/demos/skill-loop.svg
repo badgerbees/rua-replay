@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" role="img" aria-labelledby="title description">
+  <title id="title">Caduceus live execution and recovery loop</title>
+  <desc id="description">Live observations resolve the shared skill against the selected arm profile. The station executes and verifies the task. A bailout records the episode for twin recovery and replay. A passing draft updates the verified skill catalog.</desc>
+  <defs>
+    <marker id="live-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L8 4 0 8Z" fill="#76dfc3"/>
+    </marker>
+    <marker id="learn-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L8 4 0 8Z" fill="#efbf77"/>
+    </marker>
+    <style>
+      text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+      .heading { font-size: 18px; font-weight: 720; }
+      .card-title { fill: #f4f8fc; font-size: 21px; font-weight: 690; }
+      .detail { fill: #b9cad8; font-size: 16px; }
+      .label { font-size: 14px; font-weight: 650; }
+      .live { fill: #8ce6ce; }
+      .learn { fill: #f3c88b; }
+      .upper { fill: #172b36; stroke: #3a645f; }
+      .lower { fill: #2b282b; stroke: #6c563e; }
+      .line { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="458" rx="22" fill="#101924" stroke="#344555"/>
+  <text x="32" y="43" class="heading live">Live execution</text>
+
+  <rect x="32" y="68" width="256" height="130" rx="14" class="upper"/>
+  <text x="52" y="108" class="card-title">Observe the scene</text>
+  <text x="52" y="141" class="detail">Block, tray and obstacle poses</text>
+  <text x="52" y="164" class="detail">Measured arm state</text>
+
+  <rect x="352" y="68" width="256" height="130" rx="14" class="upper"/>
+  <text x="372" y="108" class="card-title">Bind the verified skill</text>
+  <text x="372" y="141" class="detail">Shared procedure</text>
+  <text x="372" y="164" class="detail">SO-101 or UR5e profile</text>
+
+  <rect x="672" y="68" width="256" height="130" rx="14" class="upper"/>
+  <text x="692" y="108" class="card-title">Execute and verify</text>
+  <text x="692" y="141" class="detail">Station previews and motion</text>
+  <text x="692" y="164" class="detail">Verify grasp and placement</text>
+
+  <g class="line" stroke="#76dfc3" marker-end="url(#live-arrow)">
+    <path d="M298 133H341"/>
+    <path d="M618 133H661"/>
+    <path d="M160 307V258Q160 246 172 246H468Q480 246 480 234V208"/>
+  </g>
+  <text x="319" y="233" text-anchor="middle" class="label live">Verified update</text>
+
+  <text x="32" y="284" class="heading learn">Recovery</text>
+  <text x="820" y="256" class="label learn">Bailout</text>
+
+  <rect x="672" y="317" width="256" height="111" rx="14" class="lower"/>
+  <text x="692" y="353" class="card-title">Record the failure</text>
+  <text x="692" y="383" class="detail">SQLite episode and revisions</text>
+  <text x="692" y="406" class="detail">Restore the recorded scene</text>
+
+  <rect x="352" y="317" width="256" height="111" rx="14" class="lower"/>
+  <text x="372" y="353" class="card-title">Recover in a twin</text>
+  <text x="372" y="383" class="detail">Try recovery motions</text>
+  <text x="372" y="406" class="detail">Draft a skill or override</text>
+
+  <rect x="32" y="317" width="256" height="111" rx="14" class="lower"/>
+  <text x="52" y="353" class="card-title">Replay and promote</text>
+  <text x="52" y="383" class="detail">Task checks and zero contacts</text>
+  <text x="52" y="406" class="detail">Regression check for overrides</text>
+
+  <g class="line" stroke="#efbf77" marker-end="url(#learn-arrow)">
+    <path d="M800 208V306"/>
+    <path d="M662 371H619"/>
+    <path d="M342 371H299"/>
+  </g>
+</svg>
