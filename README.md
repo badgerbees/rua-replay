@@ -8,10 +8,13 @@ Caduceus brings the **Hermes Agent loop** to robotics. When a robot gets stuck, 
 
 ## Watch the skill transfer
 
-| SO-101 · shared procedure | UR5e · same skill with an embodiment override |
-| --- | --- |
-| [![SO-101 picks and places a block in MuJoCo](docs/demos/so101.jpg)](docs/demos/so101.mp4) | [![UR5e picks and places a block in MuJoCo](docs/demos/ur5e.jpg)](docs/demos/ur5e.mp4) |
-| [SO-101 demo (MP4)](docs/demos/so101.mp4) | [UR5e demo (MP4)](docs/demos/ur5e.mp4) |
+### SO-101 · Shared procedure
+
+[Play the SO-101 demo (MP4)](docs/demos/so101.mp4)
+
+### UR5e · Same skill with an embodiment override
+
+[Play the UR5e demo (MP4)](docs/demos/ur5e.mp4)
 
 Both clips run the same [pick-and-place skill](examples/mujoco_sim/skills/verified/pick_and_place_obstacle/) in MuJoCo. The UR5e benchmark’s model calls the same local transfer tool used in the UR5e clip. To see the runner resolve waypoints for different starting positions, add `--so101-seed 16 --ur5e-seed 23` to the offline quickstart. [Demo runner](examples/mujoco_sim/verify_skill_transfer.py)
 
