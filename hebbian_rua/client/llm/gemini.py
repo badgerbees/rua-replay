@@ -12,7 +12,7 @@ from google.genai.interactions import (
 )
 
 from hebbian_rua.client.llm.recovery import capture_when_ready
-from hebbian_rua.client.llm.robot_tools import RobotTools
+from hebbian_rua.client.llm.robot_tools import RobotToolSession
 from hebbian_rua.client.llm.tool_turn import (
     ModelObservation,
     RobotToolTurn,
@@ -29,7 +29,7 @@ class GeminiRobotTools:
     yourself using the provider-neutral RobotTools API.
     """
 
-    def __init__(self, robot: RobotTools) -> None:
+    def __init__(self, robot: RobotToolSession) -> None:
         self.robot = robot
 
     @property
@@ -143,7 +143,7 @@ def _image_message(text: str, cameras: Mapping[str, bytes]) -> types.Content:
 class GeminiInteractionRobotTools:
     """Translate robot tools and new inputs for a stored Gemini interaction."""
 
-    def __init__(self, robot: RobotTools) -> None:
+    def __init__(self, robot: RobotToolSession) -> None:
         self.robot = robot
 
     @property

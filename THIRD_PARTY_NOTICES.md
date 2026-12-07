@@ -33,6 +33,14 @@ arms. Its visual, sky texture, floor texture and light settings are taken from
 around them (a scene that attaches one arm model per arm) is authored for this
 project.
 
+## UR5e simulation model (BSD-3-Clause)
+
+The UR5e fixture and recorded demonstration use the [Universal Robots UR5e model
+from MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie/tree/526cc497b73413ecd990200b926be9357c6e6b26/universal_robots_ur5e).
+The fixture setup retrieves the pinned model and copies its
+[ROS Industrial Consortium license](https://github.com/google-deepmind/mujoco_menagerie/blob/526cc497b73413ecd990200b926be9357c6e6b26/universal_robots_ur5e/LICENSE)
+beside the generated assets.
+
 ## Recording schema
 
 `livekit-cameras/schemas/CompressedVideo.bin` contains protobuf descriptors for

@@ -14,11 +14,12 @@ authors = [
 dependencies = [
     "pydantic>=2.11",
     "python-dotenv>=1.2.4",
+    "pyyaml>=6",
 ]
 
 [project.urls]
-Repository = "https://github.com/Hebbian-Robotics/rua"
-Documentation = "https://github.com/Hebbian-Robotics/rua#readme"
+Repository = "https://github.com/badgerbees/caduceus-rua"
+Documentation = "https://github.com/badgerbees/caduceus-rua#readme"
 
 [project.optional-dependencies]
 openai = [
@@ -180,6 +181,26 @@ forbidden_modules = [
     "socket",
     "subprocess",
     "urllib",
+]
+
+[[tool.importlinter.contracts]]
+name = "procedural memory and skill formats are independent of live station and providers"
+type = "forbidden"
+source_modules = [
+    "hebbian_rua.memory.models",
+    "hebbian_rua.memory.store",
+    "hebbian_rua.skills.package",
+    "hebbian_rua.skills.registry",
+]
+forbidden_modules = [
+    "hebbian_rua.client.station_client",
+    "hebbian_rua.client.llm.robot_tools",
+    "hebbian_rua.client.llm.openai",
+    "hebbian_rua.client.llm.anthropic",
+    "hebbian_rua.client.llm.gemini",
+    "openai",
+    "anthropic",
+    "google",
 ]
 
 [dependency-groups]

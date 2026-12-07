@@ -9,7 +9,7 @@ from openai.types.responses.response_input_content_param import (
 from pydantic import TypeAdapter
 
 from hebbian_rua.client.llm.recovery import capture_when_ready
-from hebbian_rua.client.llm.robot_tools import RobotTools
+from hebbian_rua.client.llm.robot_tools import RobotToolSession
 from hebbian_rua.client.llm.tool_turn import (
     ModelObservation,
     RobotToolTurn,
@@ -28,7 +28,7 @@ class OpenAIRobotTools:
     toolsets, route calls yourself using the provider-neutral RobotTools API.
     """
 
-    def __init__(self, robot: RobotTools) -> None:
+    def __init__(self, robot: RobotToolSession) -> None:
         self.robot = robot
 
     @property

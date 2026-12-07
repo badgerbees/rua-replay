@@ -15,7 +15,7 @@ from hebbian_rua.client.llm.robot_tools import (
 from hebbian_rua.client.llm.robot_tools import (
     CapturedObservation,
     ObservationWaitTimedOut,
-    RobotTools,
+    RobotToolSession,
 )
 from hebbian_rua.client.station_client import StationClient
 from hebbian_rua.client.station_types import LeaseLost
@@ -71,7 +71,7 @@ async def wait_for_arm_recovery(client: StationClient, arm: str) -> bool:
 
 
 async def capture_when_ready(
-    robot: RobotTools, note: str = "", extra_lines: tuple[str, ...] = ()
+    robot: RobotToolSession, note: str = "", extra_lines: tuple[str, ...] = ()
 ) -> tuple[CapturedObservation, int]:
     """Wait for required resources and capture a fresh observation, returning it
     with the arm's revision it is valid for; send that as `expected_revision`."""

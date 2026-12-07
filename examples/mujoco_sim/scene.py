@@ -1,10 +1,10 @@
 import math
 
 import numpy as np
-from arm_config import ArmConfig
+from arm_config import ArmConfig, load_model_asset
 from mujoco_runtime import mujoco
+from pick_place import PickPlaceLayout
 from settings import MujocoSettings
-from so101_model import simulated_arm_model
 
 FRAME_WIDTH = 640
 FRAME_HEIGHT = 480
@@ -60,18 +60,21 @@ def apply_profile_effort_limits(
 def compile_scene(
     configs: dict[str, ArmConfig],
     settings: MujocoSettings,
+    pick_place: PickPlaceLayout | None = None,
 ) -> mujoco.MjModel:
     spec = mujoco.MjSpec.from_file(str(settings.environment))
+    if pick_place is not None:
+        pick_place.add_to(spec)
     for arm, config in configs.items():
-        arm_model, camera_board_frame = simulated_arm_model(config.urdf)
+        arm_model = load_model_asset(config.urdf)
         base = config.base_pose
         position = [0.0, 0.0, 0.0] if base is None else base.position_meters
         yaw = 0.0 if base is None else base.yaw_radians
         frame = spec.worldbody.add_frame(
             pos=position, quat=[math.cos(yaw / 2), 0.0, 0.0, math.sin(yaw / 2)]
         )
-        arm_spec = mujoco.MjSpec.from_file(str(arm_model))
-        arm_spec.body(camera_board_frame).add_camera(
+        arm_spec = mujoco.MjSpec.from_file(str(arm_model.xml))
+        arm_spec.body(arm_model.camera_body).add_camera(
             name=WRIST_CAMERA_NAME,
             pos=WRIST_CAMERA_POSITION,
             quat=WRIST_CAMERA_QUATERNION,
@@ -144,8 +147,9 @@ def apply_joint_stops(
 def build_scene(
     configs: dict[str, ArmConfig],
     settings: MujocoSettings,
+    pick_place: PickPlaceLayout | None = None,
 ) -> tuple[mujoco.MjModel, mujoco.MjData]:
-    model = compile_scene(configs, settings)
+    model = compile_scene(configs, settings, pick_place)
     data = mujoco.MjData(model)
     for arm, config in configs.items():
         joint_names = config.station.joint_names

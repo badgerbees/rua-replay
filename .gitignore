@@ -17,6 +17,11 @@ __pycache__/
 !/recordings/tests/
 
 /.cache/
+/.rua/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
 /profiles/local/
 /target/
 

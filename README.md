@@ -1,177 +1,72 @@
-<p align="center">
-  <a href="https://hebbianrobotics.com/">
-    <img src="https://raw.githubusercontent.com/Hebbian-Robotics/rua/main/examples/typescript/viewer/public/hebbian-logo.svg" alt="Hebbian Robotics" width="128">
-  </a>
-</p>
+# Caduceus RUA
 
-<h1 align="center">Hebbian Robot-Use Agents (RUA)</h1>
+**The Hermes Agent loop for physical agents.** Caduceus remembers what worked on a robot, uses simulator twins to learn from failures, and carries replay-verified skills across robot arms through embodiment overrides.
 
-<p align="center">An open-source toolkit for building LLM agents that observe
-and control SO-101 robot arms.</p>
+## Watch the skill transfer
 
-<p align="center">
-  <a href="https://www.ycombinator.com/companies/hebbian-robotics">
-    <img src="https://img.shields.io/badge/Y%20Combinator%20-S26-F26522?style=flat-square&amp;logo=ycombinator&amp;logoColor=white" alt="Y Combinator S26">
-  </a>
-  <a href="https://github.com/Hebbian-Robotics/rua/blob/main/LICENSE">
-    <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT license">
-  </a>
-  <a href="https://discord.gg/vacepQvjmg">
-    <img src="https://img.shields.io/badge/Discord-join%20us-5865F2?style=flat-square&amp;logo=discord&amp;logoColor=white" alt="Join the Discord community">
-  </a>
-</p>
-
-<p align="center">
-  <a href="https://namespace.so/github-actions?utm_source=oss&amp;utm_campaign=rua">
-    <img src="https://namespace.so/oss/badge.svg" alt="CI powered by Namespace, RUA's CI sponsor">
-  </a>
-</p>
-
-RUA provides a robot station and Python, TypeScript and Rust SDKs. Your agent
-can read arm state and camera images, then send commands or run action
-sequences through the station. Bring your own model and agent loop, or start
-with the examples for OpenAI, Claude and Gemini.
-
-See the [RUA documentation](https://github.com/Hebbian-Robotics/rua/blob/main/docs/README.md)
-for setup, SDK guides and the station reference.
-
-## Get started
-
-| I want to | Start here |
+| SO-101 · shared procedure | UR5e · same skill with an embodiment override |
 | --- | --- |
-| Set up and control a physical SO-101 | [SO-101 quickstart](docs/getting-started.md) for calibration, manual control and running your first agent in the browser viewer |
-| Try RUA without a robot | [SO-101 MuJoCo quickstart](docs/simulation.md) for running a simulated station with one or two arms |
-| Connect cameras | [LiveKit camera setup](docs/cameras.md) for USB cameras, phone cameras and JPEG snapshots |
-| Record and replay a session | [MCAP recording guide](docs/recording.md) for saving station telemetry and camera video |
+| [![SO-101 picks and places a block in MuJoCo](docs/demos/so101.jpg)](docs/demos/so101.mp4) | [![UR5e picks and places a block in MuJoCo](docs/demos/ur5e.jpg)](docs/demos/ur5e.mp4) |
+| [SO-101 demo (MP4)](docs/demos/so101.mp4) | [UR5e demo (MP4)](docs/demos/ur5e.mp4) |
 
-Use the [example checkout that matches your installed station](docs/getting-started.md#check-out-the-examples).
-For development on the current checkout,
-see [Install from source](docs/install-from-source.md).
+Both clips show new scripted runs through the station in MuJoCo. Each arm placed the block with zero obstacle contacts and zero model calls.
 
-Codex discovers the RUA skills when you open this checkout as a local project.
-To use the [`rua-setup` skill](.agents/skills/rua-setup/SKILL.md) from another
-project, install it there:
+## How it works
 
-```sh
-npx skills add Hebbian-Robotics/rua --skill rua-setup
-```
+- **Remember episodes.** SQLite records requested actions, station outcomes, revisions, and bailout evidence. The model can consult earlier episodes while using live observations to plan.
+- **Load a shared skill.** The model first sees a catalog, then requests the selected procedure and bindings. One [pick-and-place package](examples/mujoco_sim/skills/verified/pick_and_place_obstacle/) holds the shared procedure. [SO-101](examples/mujoco_sim/skills/verified/pick_and_place_obstacle/embodiments/so101.yaml) inherits it, and [UR5e](examples/mujoco_sim/skills/verified/pick_and_place_obstacle/embodiments/ur5e.yaml) supplies its own jaw orientation and waypoints.
+- **Recover in a twin, then verify.** Restore a failed simulator scene, try a recovery, and distill a draft from a successful trace. Promotion requires closed-loop replay, task postconditions, and zero obstacle contacts. The deterministic Rust station owns motion admission, limits, and safety throughout.
 
-Then ask the agent to set up your arm with RUA. It checks the shared arm
-registry and helps with local calibration when needed.
+## Benchmarks
 
-## Build an agent
+**SO-101 · 10 matched layouts, seeds 10–19**
 
-| SDK | Install | Guide |
-| --- | --- | --- |
-| Python | `uv add hebbian-rua` | [Python SDK](hebbian_rua/client/README.md) for station access and model adapters |
-| TypeScript | `pnpm add hebbian-rua` | [TypeScript SDK](typescript-client/README.md) for browsers and Node.js |
-| Rust | `cargo add hebbian-rua` | [Rust SDK](sdk/README.md) for async station access |
+| Condition | Successful layouts | Obstacle contacts | Avg. model turns | API cost per success |
+| --- | ---: | ---: | ---: | ---: |
+| Raw Sol | 8/10 | 1 | 14.3 | $0.0881 |
+| Sol + verified v2 | **10/10** | **0** | 7.9 | **$0.0397** |
 
-For coding-agent help using these APIs in your application, use the
-[`rua-sdk` skill](.agents/skills/rua-sdk/SKILL.md). To use it from another project,
-install it there:
+**UR5e · 5 matched held-out layouts, seeds 20–24**
 
-```sh
-npx skills add Hebbian-Robotics/rua --skill rua-sdk
-```
+| Condition | Successful layouts | Obstacle contacts | Skill bailouts | Avg. model turns | API cost per success |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Raw Sol | 3/5 (60%) | 1 | 0 | 16.2 | $0.1507 |
+| Sol + unadapted SO-101 v2 | 0/5 (0%) | 18 | 0 | 16.8 | — |
+| Sol + verified UR5e v3 and local feedback | **5/5 (100%)** | **0** | 0 | **2.0** | **$0.0122** |
 
-The [Python agent example](examples/python/agent_quickstart.py) runs this model turn.
+V3 verifies the lift and starts transfer in the same station-tool call. The result measures the embodiment override together with that local feedback step. The archived API receipts give a **7-run amortized break-even** against raw UR5e at the observed completion rates. [Method, per-layout results, and calculation](docs/benchmarks/README.md)
 
-```python
-from hebbian_rua.client.llm.openai import OpenAIRobotTools
+## Quickstart
 
-robot_tools = OpenAIRobotTools(robot)
-observation = await robot_tools.observe(wait_for_recovery=True)
-response = await client.responses.create(
-    model=model,
-    instructions=instructions,
-    tools=robot_tools.tools,
-    input=[{"role": "user", "content": "Wave hello"}, observation.message],
-    context_management=[{"type": "compaction"}],
-    store=True,
-)
-turn = await robot_tools.execute(
-    response, expected_revisions=observation.revisions, include_model_output=False
-)
-```
+Use Linux or WSL2 with [uv, Rust, and the source prerequisites](docs/install-from-source.md#prepare-the-checkout). The one-time setup downloads dependencies and pinned robot assets. On a prepared checkout, the scripted verification and focused tests take under two minutes at **$0 API spend**.
 
-The next turn sends `turn.messages` and a fresh observation with
-`previous_response_id=response.id` and the same compaction setting. OpenAI
-automatically compacts the conversation as it grows. The
-[Python examples](examples/python/README.md) cover setup and continuous loops
-for OpenAI, Claude and Gemini.
-Choose what reaches the model with [output formatters](docs/model-output.md).
+1. **Prepare the station and robot assets.**
 
-RUA compiles action sequences automatically. The Robot Use Compiler checks and
-translates the requested actions. The Robot Use Runtime prepares each step
-against live robot state and admits it for execution. Advanced users can
-[compile and inspect before running](docs/control-model.md#compile-before-running).
-See [how execution works](docs/architecture.md#robot-use-compiler-and-runtime).
+   ```sh
+   uv run --frozen rua-dev setup
+   uv run --frozen cargo build --locked -p hebbian-rua-server
+   uv run --frozen python examples/mujoco_sim/prepare_ur5e.py .cache/ur5e
+   ```
 
-See [write your own loop](docs/write-your-own-loop.md) for more on robot tools,
-observations and execution.
+2. **Verify the bundled skill on both arms.**
 
-## In this checkout
+   ```sh
+   uv run --frozen python examples/mujoco_sim/verify_skill_transfer.py \
+     --station-binary target/debug/hebbian-rua-server \
+     --ur5e-profile .cache/ur5e/ur5e.toml
+   ```
 
-- Rust server and media companion
-- [Reference agents](examples/typescript/agent/README.md) and [examples](examples/README.md)
-- [CLIs](cli/README.md) for coding agents and shell workflows
-- [Browser viewer](examples/typescript/viewer/README.md), manual controls and recording playback
-- [SO-101 manual control](docs/so101-manual-control.md) and [calibration tools](docs/so101-calibration.md)
+3. **Check the Python boundaries and run the focused tests.**
 
-See [architecture](docs/architecture.md) for component boundaries.
+   ```sh
+   uv run --frozen lint-imports
+   uv run --frozen pytest tests/test_procedural_memory.py tests/test_pick_place_scorer.py tests/test_procedural_benchmark_budget.py
+   ```
 
-## Python package
+For the full suite, run `uv run pytest`. For camera capture, video export, fixtures, and evaluation, see the [MuJoCo guide](examples/mujoco_sim/README.md).
 
-The [`hebbian-rua` wheel on PyPI](https://pypi.org/project/hebbian-rua/) includes
-the Python SDK, model adapters, RUA station, media companion,
-[`hebbian-rua` CLI](cli/README.md), and SO-101 profiles and geometry.
-The release includes the SO-101 setup CLI. Install only the model SDK extras you need.
-Prebuilt wheels support Linux x86-64
-(glibc 2.39+) and macOS 14+ on Apple Silicon; Windows uses
-[WSL2](docs/windows-wsl.md). The Python package requires CPython 3.12 or later.
-Add RUA to your agent project with `uv add hebbian-rua`, or choose an extra
-such as `uv add 'hebbian-rua[openai]'`.
-Run `uv run rua serve --help` for station options. The [hardware profile guide](docs/hardware.md)
-shows how to configure a station with an existing calibration.
+## Architecture and acknowledgments
 
-## Robot support
+The provider-neutral Python client wraps station tools with memory and skill loading. MuJoCo supplies the simulator plant and independent task scorer. Start with the [Python client guide](hebbian_rua/client/README.md) and [station control invariants](docs/control-invariants.md).
 
-RUA supports single-arm and bimanual SO-101 setups. It also supports
-[learned pose control](docs/hardware.md#learned-policies) on a single arm through
-a compatible ONNX policy supplied by the user.
-
-Use the [MuJoCo example](docs/simulation.md) when you need to test without hardware.
-
-The API can move a real arm. Run it on a trusted network, verify clearance,
-supervise initial motions and keep a physical power cutoff accessible. Support
-the arm before disabling it. Follow the [hardware operating guide](docs/so101-manual-control.md).
-
-## Research and related projects
-
-Some reading and projects around robot-use agents:
-
-- [Robot-Use Agents](https://web.mit.edu/phillipi/www/writing/robot-use-agents.html) — Phillip Isola's overview of the idea.
-- Anthropic's [robotics evaluations](https://www.anthropic.com/research/claude-plays-robotics) and [Fable 5.2 robot-use examples](https://www.anthropic.com/claude-fable-and-mythos-5-2).
-- Google's [Gemini 4 Argon for Robotics](https://developers.googleblog.com/gemini-4-argon-for-robotics) — robot control with a general-purpose model.
-- NVIDIA's [Astranomy](https://research.nvidia.com/labs/srl/projects/astranomy/) — studying Astra as a robot policy.
-- [PEAR](https://mit-han-lab.github.io/pear-blog/) — training reasoning models for robot use with reinforcement learning in simulation.
-- [ASPIRE](https://github.com/NVlabs/ASPIRE) — agentic robot skill discovery.
-- [ENPIRE](https://github.com/NVlabs/ENPIRE) — robot policy improvement through physical experiments.
-- [RAX](https://robot-agent-exploration.com/) — agents learning robot programs through online exploration.
-- [RoboColosseum](https://robocolosseum.ai/) — real-world robot evaluation.
-
-## Community and contributing
-
-- [Join the Hebbian Robotics Discord](https://discord.gg/vacepQvjmg) to ask questions,
-  share what you’re building, and discuss contributions.
-- [Open a GitHub issue](https://github.com/Hebbian-Robotics/rua/issues) for reproducible
-  bugs and focused feature requests.
-- See the [contribution guide](CONTRIBUTING.md) for how to get involved.
-- Read our [code of conduct](CODE_OF_CONDUCT.md) and use the
-  [security policy](SECURITY.md) to report vulnerabilities privately.
-
-## License
-
-RUA is released under the [MIT License](LICENSE). Robot models and dependencies
-keep their own licenses, listed in [third-party notices](THIRD_PARTY_NOTICES.md).
+Built on [Hebbian RUA](https://github.com/Hebbian-Robotics/rua), which provides the Rust station runtime and SDKs. [MIT license](LICENSE)

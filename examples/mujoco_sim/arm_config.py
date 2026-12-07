@@ -31,6 +31,14 @@ class PlantTimeouts(BaseModel):
     reply_timeout_seconds: Annotated[FiniteFloat, Field(gt=0)]
 
 
+class ModelAsset(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    xml: Path
+    camera_body: str
+    gripper_bodies: tuple[str, str]
+
+
 class ArmConfig(BaseModel):
     # The fixture consumes the station's resolved fields alongside other controller settings.
     model_config = ConfigDict(extra="ignore")
@@ -65,3 +73,18 @@ def load_station_arms(socket_directory: Path) -> dict[str, ArmConfig]:
         )
         for name in names
     }
+
+
+def load_model_asset(urdf: Path) -> ModelAsset:
+    manifest = urdf.with_suffix(".mujoco.json")
+    if manifest.is_file():
+        asset = ModelAsset.model_validate_json(manifest.read_bytes())
+        return asset.model_copy(update={"xml": manifest.parent / asset.xml})
+    from so101_model import simulated_arm_model
+
+    xml, camera = simulated_arm_model(urdf)
+    return ModelAsset(
+        xml=xml,
+        camera_body=camera,
+        gripper_bodies=("gripper_link", "moving_jaw_so101_v1_link"),
+    )

@@ -1,0 +1,7 @@
+extends = ["so101-sim-only-no-real-arm", "so101-soft-gripper-camera-assembly"]
+name = "so101-mujoco-pick-place"
+
+# WHY: Start the benchmark clear of the table and the task objects.
+[rest_reference]
+joint_positions_radians = [0.0, 0.0, 0.05, 1.50, -1.55]
+joint_tolerances_radians = [0.15, 0.10, 0.10, 0.10, 6.3]
