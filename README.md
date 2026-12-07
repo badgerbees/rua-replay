@@ -2,9 +2,7 @@
 
 **Learn a skill on one robot arm. Run it on another.**
 
-An SO-101 and a UR5e can use the same pick-and-place skill. Caduceus checks where the block and tray are, then adjusts the moves for each arm’s gripper.
-
-**The Hermes Agent loop for robotics.** After a failed attempt, the system saves what happened, tries a recovery in simulation, and turns a successful recovery into a skill it can use next time. Caduceus replays the draft before approving it. The approved skill then gives the next run a procedure to follow on either arm.
+Caduceus brings the **Hermes Agent loop** to robotics. When a robot gets stuck, Caduceus records the failure, tries a fix in simulation, and saves it as a skill once it passes replay. An SO-101 and a UR5e can use that same skill to move a block into a tray, adjusting the moves to where the objects are and how each arm grips the block.
 
 [Demos](#watch-the-skill-transfer) · [How it works](#how-it-works) · [Benchmarks](#benchmarks) · [Quickstart](#quickstart)
 
