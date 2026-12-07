@@ -1,24 +1,10 @@
 # Caduceus RUA ☤
 
-<p align="center">
-  <a href="#watch-the-skill-transfer">Demos</a> ·
-  <a href="#the-learning-loop">How it works</a> ·
-  <a href="#benchmarks">Benchmarks</a> ·
-  <a href="#quickstart">Quickstart</a> ·
-  <a href="https://github.com/badgerbees/caduceus-rua/actions/workflows/check.yml">CI</a> ·
-  <a href="docs/control-invariants.md">Safety</a>
-</p>
+**Learn a skill on one robot arm. Run it on another.**
 
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License: MIT"></a>
-  <img src="https://img.shields.io/badge/Runtime-Rust%20%2B%20Python-orange?style=for-the-badge" alt="Runtime: Rust and Python">
-  <img src="https://img.shields.io/badge/Simulator-MuJoCo-blue?style=for-the-badge" alt="Simulator: MuJoCo">
-  <img src="https://img.shields.io/badge/Arms-SO--101%20%7C%20UR5e-blueviolet?style=for-the-badge" alt="Arms: SO-101 and UR5e">
-</p>
+Caduceus uses a shared procedure and arm-specific bindings to turn live scene observations into station commands.
 
-**Robots should carry experience from one episode to the next.** Caduceus brings the Hermes Agent learning loop to robotics. It records execution failures, explores recoveries in MuJoCo twins, and turns successful recoveries into replay-verified skills that can transfer across robot arms.
-
-On five held-out UR5e layouts, **Sol with v3 and local feedback passed 5/5 in 2.0 model turns on average**, with **91.9% lower API cost per success** than raw Sol. [See the benchmark](#benchmarks)
+[Demos](#watch-the-skill-transfer) · [Benchmarks](#benchmarks) · [Quickstart](#quickstart) · [CI](https://github.com/badgerbees/caduceus-rua/actions/workflows/check.yml)
 
 ## Watch the skill transfer
 
@@ -39,22 +25,9 @@ Recovery starts after a bailout. Passing drafts return to the verified catalog f
 
 ## Benchmarks
 
-### SO-101 · 10 matched layouts, seeds 10–19
+[![Completion on matched MuJoCo layouts. SO-101 raw 8/10, verified v2 10/10. UR5e raw 3/5, unadapted v2 0/5, adapted v3 with local feedback 5/5. UR5e v3 averaged 2.0 model turns and $0.0122 API cost per success with a seven-run break-even.](docs/benchmarks/completion.svg)](docs/benchmarks/README.md)
 
-| Condition | Successful layouts | Obstacle contacts | Avg. model turns | API cost per success |
-| --- | ---: | ---: | ---: | ---: |
-| Raw Sol | 8/10 | 1 | 14.3 | $0.0881 |
-| **Sol + verified v2** | **10/10** | **0** | **7.9** | **$0.0397** |
-
-### UR5e · 5 matched held-out layouts, seeds 20–24
-
-| Condition | Successful layouts | Obstacle contacts | Skill bailouts | Avg. model turns | API cost per success |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Raw Sol | 3/5 (60%) | 1 | 0 | 16.2 | $0.1507 |
-| Sol + unadapted SO-101 v2 | 0/5 (0%) | 18 | 0 | 16.8 | — |
-| **Sol + verified UR5e v3 and local feedback** | **5/5 (100%)** | **0** | 0 | **2.0** | **$0.0122** |
-
-The unadapted SO-101 skill recorded 18 obstacle contacts on UR5e. V3 pairs a higher carry route with local lift verification. The table measures that combined configuration. At the observed completion rates, the build cost breaks even after **7 runs** against raw Sol on UR5e. [Method, per-layout results, and calculation](docs/benchmarks/README.md)
+UR5e v3 combines the embodiment override with local grasp verification. All five held-out runs completed with zero obstacle contacts. [Full results, methodology, and per-layout data](docs/benchmarks/README.md)
 
 ## Quickstart
 

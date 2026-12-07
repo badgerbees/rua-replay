@@ -8,6 +8,16 @@
 - **UR5e**, seeds 20–24, compares raw Sol, Sol with the unmodified SO-101 v2 procedure, and Sol with the verified UR5e v3 embodiment reference and local feedback execution. The raw and v2 arms used the earlier bailout policy. The transfer tool in v3 verifies the lifted block and starts the carry within a single tool call. The measured effect is the combined v3 configuration.
 - **Qualification** used separate UR5e layouts, with seed 25 supplying the promoted recovery. The promotion gate scored 10/10 collision-free on SO-101 and passed the restored UR5e failure. The SO-101 gate used a scripted closed-loop runner at zero API cost. The paid SO-101 benchmark is a separate measurement.
 
+## Results by condition
+
+| Arm | Condition | Completed | Contacts | Bailouts | Avg. model turns | API cost per success |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| SO-101 | Raw Sol | 8/10 | 1 | 0 | 14.3 | $0.0881 |
+| SO-101 | Sol + verified v2 | 10/10 | 0 | 0 | 7.9 | $0.0397 |
+| UR5e | Raw Sol | 3/5 | 1 | 0 | 16.2 | $0.1507 |
+| UR5e | Sol + unadapted SO-101 v2 | 0/5 | 18 | 0 | 16.8 | — |
+| UR5e | Sol + verified v3 and local feedback | 5/5 | 0 | 0 | 2.0 | $0.0122 |
+
 Recompute the published tables and amortization with no simulator, API key, or network access.
 
 ```sh
