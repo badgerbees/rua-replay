@@ -1,6 +1,23 @@
-# Caduceus RUA
+# Caduceus RUA ☤
 
-**The Hermes Agent loop for physical agents.** Caduceus remembers what worked on a robot, uses simulator twins to learn from failures, and carries replay-verified skills across robot arms through embodiment overrides.
+<p align="center">
+  <a href="#watch-the-skill-transfer">Demos</a> ·
+  <a href="#the-learning-loop">How it works</a> ·
+  <a href="#benchmarks">Benchmarks</a> ·
+  <a href="#quickstart">Quickstart</a> ·
+  <a href="docs/control-invariants.md">Safety</a>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/Runtime-Rust%20%2B%20Python-orange?style=for-the-badge" alt="Runtime: Rust and Python">
+  <img src="https://img.shields.io/badge/Simulator-MuJoCo-blue?style=for-the-badge" alt="Simulator: MuJoCo">
+  <img src="https://img.shields.io/badge/Arms-SO--101%20%7C%20UR5e-blueviolet?style=for-the-badge" alt="Arms: SO-101 and UR5e">
+</p>
+
+**Robots should carry experience from one episode to the next.** Caduceus brings the Hermes Agent learning loop to robotics. It records execution failures, explores recoveries in MuJoCo twins, and turns successful recoveries into replay-verified skills that can transfer across robot arms.
+
+On five held-out UR5e layouts, **Sol with v3 and local feedback passed 5/5 in 2.0 model turns on average**, with **91.9% lower API cost per success** than raw Sol. [See the benchmark](#benchmarks)
 
 ## Watch the skill transfer
 
@@ -9,32 +26,37 @@
 | [![SO-101 picks and places a block in MuJoCo](docs/demos/so101.jpg)](docs/demos/so101.mp4) | [![UR5e picks and places a block in MuJoCo](docs/demos/ur5e.jpg)](docs/demos/ur5e.mp4) |
 | [SO-101 demo (MP4)](docs/demos/so101.mp4) | [UR5e demo (MP4)](docs/demos/ur5e.mp4) |
 
-Both clips show new scripted runs through the station in MuJoCo. Each arm placed the block with zero obstacle contacts and zero model calls.
+Both clips run the same canonical [pick-and-place skill](examples/mujoco_sim/skills/verified/pick_and_place_obstacle/) through the station in MuJoCo. [SO-101](examples/mujoco_sim/skills/verified/pick_and_place_obstacle/embodiments/so101.yaml) inherits the shared procedure. [UR5e](examples/mujoco_sim/skills/verified/pick_and_place_obstacle/embodiments/ur5e.yaml) applies its own jaw orientation and waypoints. Both runs finished with **zero obstacle contacts and zero model calls**.
 
-## How it works
+## The learning loop
 
-- **Remember episodes.** SQLite records requested actions, station outcomes, revisions, and bailout evidence. The model can consult earlier episodes while using live observations to plan.
-- **Load a shared skill.** The model first sees a catalog, then requests the selected procedure and bindings. One [pick-and-place package](examples/mujoco_sim/skills/verified/pick_and_place_obstacle/) holds the shared procedure. [SO-101](examples/mujoco_sim/skills/verified/pick_and_place_obstacle/embodiments/so101.yaml) inherits it, and [UR5e](examples/mujoco_sim/skills/verified/pick_and_place_obstacle/embodiments/ur5e.yaml) supplies its own jaw orientation and waypoints.
-- **Recover in a twin, then verify.** Restore a failed simulator scene, try a recovery, and distill a draft from a successful trace. Promotion requires closed-loop replay, task postconditions, and zero obstacle contacts. The deterministic Rust station owns motion admission, limits, and safety throughout.
+| Capability | What happens in an episode |
+| --- | --- |
+| **Procedural memory** | SQLite stores requested actions, station outcomes, state revisions, and bailout evidence. Later episodes can retrieve that evidence alongside live observations. |
+| **One skill, multiple arms** | The model sees a skill catalog first. Loading a skill reveals its `procedure.md`, structured bindings from `skill.yaml`, and the selected embodiment reference. |
+| **Failed-scene twin recovery** | Restore the recorded failure state, try recoveries in parallel MuJoCo twins, and distill a successful trace into a candidate skill or override. |
+| **Replay-gated promotion** | A draft must pass closed-loop replay, satisfy task postconditions, and finish with zero obstacle contacts. The embodiment benchmark also checks for regression on the source arm. |
+| **Station-owned safety** | The deterministic Rust station checks state revisions and owns motion admission, joint limits, and safety enforcement. |
+| **Local feedback execution** | The UR5e v3 tool verifies the lift and starts the carry within one call, using live feedback while the grasp holds. |
 
 ## Benchmarks
 
-**SO-101 · 10 matched layouts, seeds 10–19**
+### SO-101 · 10 matched layouts, seeds 10–19
 
 | Condition | Successful layouts | Obstacle contacts | Avg. model turns | API cost per success |
 | --- | ---: | ---: | ---: | ---: |
 | Raw Sol | 8/10 | 1 | 14.3 | $0.0881 |
-| Sol + verified v2 | **10/10** | **0** | 7.9 | **$0.0397** |
+| **Sol + verified v2** | **10/10** | **0** | **7.9** | **$0.0397** |
 
-**UR5e · 5 matched held-out layouts, seeds 20–24**
+### UR5e · 5 matched held-out layouts, seeds 20–24
 
 | Condition | Successful layouts | Obstacle contacts | Skill bailouts | Avg. model turns | API cost per success |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Raw Sol | 3/5 (60%) | 1 | 0 | 16.2 | $0.1507 |
 | Sol + unadapted SO-101 v2 | 0/5 (0%) | 18 | 0 | 16.8 | — |
-| Sol + verified UR5e v3 and local feedback | **5/5 (100%)** | **0** | 0 | **2.0** | **$0.0122** |
+| **Sol + verified UR5e v3 and local feedback** | **5/5 (100%)** | **0** | 0 | **2.0** | **$0.0122** |
 
-V3 verifies the lift and starts transfer in the same station-tool call. The result measures the embodiment override together with that local feedback step. The archived API receipts give a **7-run amortized break-even** against raw UR5e at the observed completion rates. [Method, per-layout results, and calculation](docs/benchmarks/README.md)
+The unadapted SO-101 skill recorded 18 obstacle contacts on UR5e. V3 pairs a higher carry route with local lift verification. The table measures that combined configuration. At the observed completion rates, the build cost breaks even after **7 runs** against raw Sol on UR5e. [Method, per-layout results, and calculation](docs/benchmarks/README.md)
 
 ## Quickstart
 
@@ -67,6 +89,7 @@ For the full suite, run `uv run pytest`. For camera capture, video export, fixtu
 
 ## Architecture and acknowledgments
 
-The provider-neutral Python client wraps station tools with memory and skill loading. MuJoCo supplies the simulator plant and independent task scorer. Start with the [Python client guide](hebbian_rua/client/README.md) and [station control invariants](docs/control-invariants.md).
+- The **provider-neutral Python client** wraps station tools with memory and skill loading. Model adapters support OpenAI, Anthropic, and Gemini. [Python client guide](hebbian_rua/client/README.md)
+- **MuJoCo** supplies the simulator plant and independent task scorer. The **Rust station** admits and executes motions through the same station interface used by the rest of the project. [Station control invariants](docs/control-invariants.md)
 
 Built on [Hebbian RUA](https://github.com/Hebbian-Robotics/rua), which provides the Rust station runtime and SDKs. [MIT license](LICENSE)
