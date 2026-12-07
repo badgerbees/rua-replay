@@ -12,7 +12,7 @@ rua-replay brings the **Hermes Agent loop** to robotics. When a robot gets stuck
 
 ## Watch the skill transfer
 
-https://github.com/user-attachments/assets/fa313518-7f69-4ecb-85bd-1a02fd09b736
+https://github.com/user-attachments/assets/859092d8-41cc-4244-8761-71295a47dae0
 
 [Download the comparison (MP4)](docs/demos/side-by-side.mp4)
 
