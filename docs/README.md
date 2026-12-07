@@ -1,8 +1,9 @@
-# Hebbian Robot-Use Agents (RUA) documentation
+# Caduceus RUA documentation
 
-RUA lets an LLM observe and control SO-101 robot arms through a station and
-client SDKs. Start with a physical arm or run the MuJoCo simulator, then use an
-example or SDK to build your own agent loop.
+Caduceus adds procedural memory, simulator twin recovery, and replay-verified
+skills to robot-use agents. Start with the
+[cross-arm quickstart](../README.md#quickstart) or explore the station and SDK
+guides below.
 
 ## Get started
 

@@ -7,10 +7,6 @@ runs:
     - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
         node-version-file: .nvmrc
-        package-manager-cache: false
-    - name: Attach the pnpm cache volume
-      uses: namespacelabs/nscloud-cache-action@1124a6f3ce44e5cf84cc22111530961f4d2a15f9 # v1.7.0
-      with:
         cache: pnpm
     - run: pnpm install --frozen-lockfile
       shell: bash

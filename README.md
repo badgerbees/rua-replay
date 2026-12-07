@@ -5,6 +5,7 @@
   <a href="#the-learning-loop">How it works</a> ·
   <a href="#benchmarks">Benchmarks</a> ·
   <a href="#quickstart">Quickstart</a> ·
+  <a href="https://github.com/badgerbees/caduceus-rua/actions/workflows/check.yml">CI</a> ·
   <a href="docs/control-invariants.md">Safety</a>
 </p>
 
@@ -30,14 +31,19 @@ Both clips run the same canonical [pick-and-place skill](examples/mujoco_sim/ski
 
 ## The learning loop
 
-| Capability | What happens in an episode |
-| --- | --- |
-| **Procedural memory** | SQLite stores requested actions, station outcomes, state revisions, and bailout evidence. Later episodes can retrieve that evidence alongside live observations. |
-| **One skill, multiple arms** | The model sees a skill catalog first. Loading a skill reveals its `procedure.md`, structured bindings from `skill.yaml`, and the selected embodiment reference. |
-| **Failed-scene twin recovery** | Restore the recorded failure state, try recoveries in parallel MuJoCo twins, and distill a successful trace into a candidate skill or override. |
-| **Replay-gated promotion** | A draft must pass closed-loop replay, satisfy task postconditions, and finish with zero obstacle contacts. The embodiment benchmark also checks for regression on the source arm. |
-| **Station-owned safety** | The deterministic Rust station checks state revisions and owns motion admission, joint limits, and safety enforcement. |
-| **Local feedback execution** | The UR5e v3 tool verifies the lift and starts the carry within one call, using live feedback while the grasp holds. |
+```mermaid
+flowchart LR
+    A["Run with a skill"] --> B["Record the episode"]
+    B -->|Bailout| C["Recover in a MuJoCo twin"]
+    C --> D{"Replay passes?"}
+    D -->|Yes| E["Promote the skill or override"]
+    D -->|Revise| C
+    E --> A
+```
+
+SQLite records execution outcomes and state revisions. A successful twin recovery supplies a draft. Promotion requires a collision-free replay that satisfies the task postconditions. Embodiment overrides also get a regression check on the source arm.
+
+Each arm loads the same procedure with its own bindings. The Rust station owns motion admission and joint limits. [Safety invariants](docs/control-invariants.md)
 
 ## Benchmarks
 

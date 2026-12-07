@@ -1,94 +1,11 @@
-# Release RUA
+# Release Caduceus RUA
 
-A release ties the Python distribution and both SDKs to one version and one
-source commit. The Python wheels include the station, media companion,
-`hebbian-rua` CLI and the pinned SO-101 setup CLI. Linux ARM64 builds the setup
-CLI from its pinned source revision using Node.js, pnpm and Cargo. Update the
-version, revision and archive checksums in [the CLI manifest](../robots/so101-cli.toml)
-when adopting a new SO-101 release.
+Caduceus distributes release assets through its own [GitHub Releases](https://github.com/badgerbees/caduceus-rua/releases). A release includes a source archive, a demo archive with the curated benchmark data, and SHA-256 checksums.
 
-| Registry | Package | Purpose |
-| --- | --- | --- |
-| PyPI | `hebbian-rua` | Python SDK and station runtime |
-| npm | `hebbian-rua` | TypeScript SDK |
-| crates.io | `hebbian-rua` | Rust SDK and CLI |
-| crates.io | `hebbian-rua-contracts` | Shared station wire types, installed automatically by Cargo |
+1. Confirm the [Caduceus CI](../.github/workflows/check.yml) checks passed on the intended release commit.
+2. Run [Caduceus Release](../.github/workflows/publish.yml) manually to preview the artifact. The manual run builds both archives, recomputes the benchmark summary, and verifies the checksums.
+3. Publish a GitHub release against a new tag on the verified commit. The workflow builds the same archives from that tag and attaches them to the release.
 
-## Prepare and verify
+The workflow uses the repository’s GitHub token to attach assets. Keep the inherited SDK package names for compatibility with existing callers. Registry distribution would require separate Caduceus package identities.
 
-Choose a new version across all three registries. Update the release package
-manifests, the contracts dependency version in `sdk/Cargo.toml`, and the
-lockfiles. Update documentation for changed behaviour in the same change.
-Run the version check with the planned tag, substituting the
-version you are preparing, for example
-`uv run --locked rua-dev check-release-versions --tag v0.1.8`. Regenerate and
-verify affected contracts with `uv run --locked rua-dev contracts --check` after
-committing the generated files.
-
-The release-triggered [Publish](../.github/workflows/publish.yml) workflow builds
-Linux x86-64 and ARM64 wheels (glibc 2.39+) and a macOS Apple Silicon wheel. It
-checks clean installations, packs and smoke-tests
-the npm tarball, and builds and verifies both crates together against a temporary
-local registry before publishing. A manual run can verify a candidate before
-the GitHub release is visible, but is not required.
-
-Before the first publication, verify ownership of any existing package and
-confirm the npm and crates.io accounts can create the new names. Build
-verification runs on Namespace without publishing credentials. Manual runs on
-`main` can update the release Cache Volumes for later builds.
-
-## First SDK publication
-
-1. Publish `hebbian-rua-contracts` from the verified source commit with
-   `cargo publish --locked -p hebbian-rua-contracts`. Wait for the version to
-   appear in the crates.io index.
-2. Publish `hebbian-rua` from the same commit with
-   `cargo publish --locked -p hebbian-rua`. Publish the tested SDK tarball from
-   `rua-sdk-packages` to npm with `npm publish <tarball> --access public`.
-
-## Configure Trusted Publishing
-
-Register a GitHub Actions trusted publisher for each package. Use GitHub owner
-`Hebbian-Robotics`, repository `rua`, and workflow filename `publish.yml` for
-every registration.
-
-| Registry | Packages | GitHub environment |
-| --- | --- | --- |
-| PyPI | `hebbian-rua` | `pypi` |
-| npm | `hebbian-rua` | `sdk-release` |
-| crates.io | `hebbian-rua`, `hebbian-rua-contracts` | `sdk-release` |
-
-Enable direct publishing in the npm registration. See the
-[PyPI](https://docs.pypi.org/trusted-publishers/adding-a-publisher/),
-[npm](https://docs.npmjs.com/trusted-publishers), and
-[crates.io](https://crates.io/docs/trusted-publishing) setup guides.
-
-The registry upload jobs use GitHub-hosted runners. npm requires them for
-Trusted Publishing, and
-[PyPA recommends them for its publishing action](https://github.com/pypa/gh-action-pypi-publish#non-goals).
-
-## Publish an approved release
-
-Publish the GitHub release with the matching `v<version>` tag on the intended
-release commit on `main`. The GitHub release is visible before its checks complete. After the build and installation checks pass, the workflow
-publishes to all three registries using short-lived GitHub Actions credentials.
-It uploads the contracts crate before the Rust SDK and publishes the tested npm
-tarball. Then it publishes the wheels to PyPI and attaches the packages and
-checksums to the GitHub release. Pushing a tag alone leaves the registries unchanged.
-
-Registry writes happen independently. If a publish job fails, rerun it using
-the same release commit. The SDK job checks each registry and skips versions
-that are already live.
-After publishing, install the exact release from each registry in a clean
-project and verify the SDK imports, station startup, and a simulator connection.
-
-Every example installs the published packages, so their pins can only move
-after publication. Once PyPI and npm serve the new version, the workflow opens a
-pull request that pins the Python and TypeScript examples to it and refreshes
-their lockfiles. Pull requests opened by the workflow token do not start
-checks, so close and reopen it to run them, then merge it after they pass. Keep release-age exemptions
-limited to the RUA SDK so the usual delay still applies to third-party
-dependencies.
-
-After merging the pin update, point the [example checkout instructions](getting-started.md#check-out-the-examples)
-to that commit and update the quickstarts to use the same published version.
+Verify downloaded assets with `sha256sum -c SHA256SUMS`. The [quickstart](../README.md#quickstart) shows how to build the station and run the demos from source.
