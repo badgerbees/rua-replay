@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/Impulse1_Logo.jpeg" width="144" alt="Caduceus RUA logo">
+</p>
+
 <h1 align="center">Caduceus RUA ☤</h1>
 
 <p align="center">Learn a skill on one robot arm. Run it on another.</p>
@@ -33,12 +37,12 @@ We evaluated GPT-6.2 Sol in MuJoCo on 10 matched SO-101 layouts and five held-ou
 | Arm | Setup | Placed | Obstacle contacts | Turns/run | Cost/success |
 | --- | --- | ---: | ---: | ---: | ---: |
 | SO-101 | Raw Sol | 8/10 | 1 | 14.3 | $0.0881 |
-| SO-101 | Verified v2 | **10/10** | 0 | 7.9 | $0.0397 |
+| SO-101 | Verified SO-101 skill | **10/10** | 0 | 7.9 | $0.0397 |
 | UR5e | Raw Sol | 3/5 | 1 | 16.2 | $0.1507 |
-| UR5e | SO-101 v2, unadapted | 0/5 | 18 | 16.8 | — |
-| UR5e | Verified v3 + local feedback | **5/5** | 0 | 2.0 | $0.0122 |
+| UR5e | Same SO-101 skill | 0/5 | 18 | 16.8 | — |
+| UR5e | Adapted skill + local grasp check | **5/5** | 0 | 2.0 | $0.0122 |
 
-**What transferred.** The task procedure was shared across both arms. On UR5e, v3 used a higher carry route and checked the grasp and started the transfer within one tool call. The benchmark measures the override and local feedback together. At the observed completion rates and API costs, the estimated break-even against raw Sol on UR5e was **7 runs**, including the cost of building and verifying v3. [Per-layout results, methodology, and cost calculation](docs/benchmarks/README.md)
+**What changed between arms.** Both arms use the same task procedure. In the benchmark report, **v2** is the skill verified on SO-101. **v3** adapts it to UR5e with a higher carry route and a local tool that checks the grasp and starts the transfer in one call. The benchmark measures those two changes together. At the observed completion rates and API costs, the estimated break-even against raw Sol on UR5e was **7 runs**, including the cost of building and verifying the adapted skill. [Per-layout results, methodology, and cost calculation](docs/benchmarks/README.md)
 
 ## Quickstart
 
