@@ -37,6 +37,64 @@ Custom integrations can use `RobotToolCall`, `RobotToolResult`, `RobotToolSpec`
 and `RobotObservation` from `hebbian_rua` directly. The core SDK does not import
 or require a model provider.
 
+## Procedural memory
+
+Wrap an existing `RobotTools` session in
+`hebbian_rua.memory.runtime.EpisodeRobotTools` and pass the wrapper to any of
+the Python model adapters. Use a `MemoryStore` for the SQLite database and a
+`SkillRegistry` for progressive access to replay-verified packages. Supply a
+workspace identity that distinguishes the station and its calibration, and an
+observation interpreter if your application provides named scene observations.
+Live observations take precedence over matching historical priors.
+
+```python
+from hebbian_rua.memory import MemoryStore
+from hebbian_rua.memory.runtime import EpisodeRobotTools
+from hebbian_rua.skills import SkillRegistry
+
+session = EpisodeRobotTools(
+    robot_tools,
+    MemoryStore(),
+    task="Pick up the block",
+    workspace=workspace_id,
+    skills=SkillRegistry(),
+)
+```
+
+Pass `session.reusable_context()` to the model once per episode. For the
+OpenAI Responses API, use `hebbian_rua.skills.openai.developer_context`
+as the first `input` item. To enable automated drafting, construct a
+`DistillationWorker` with an async generator that returns a `SkillPackage`
+and pass `worker.run` as the session's `distill` callback. The optional
+`hebbian_rua.skills.openai.distiller(client)` generator uses GPT-6 Luna.
+Call `await session.finish(success=observed_success)` with a task result
+determined by your application. The worker uses confirmed command outcomes
+from successful recoveries and writes drafts. `SkillRegistry.verify`
+compiles a draft against replay observations and promotes it only if the
+replay succeeds, meets the postconditions, and reports no obstacle contacts.
+
+A loaded package bails out after two consecutive failed grasp checks,
+non-completed station outcomes, or collision strikes. Applications can
+provide `verify_grasp` for new grasp verdicts and `obstacle_contacts` for a
+cumulative simulator contact count. Bailout disables skill loading for
+that episode and records the skill and reason. A confirmed recovery can yield
+a new draft linked to the verified parent.
+
+For OpenAI Responses, `hebbian_rua.client.llm.hybrid.HybridEscalationRunner`
+starts with GPT-6 Luna and uses GPT-6.2 Sol after a bailout, with one
+client-owned message history and the same robot tool session. For a simulator
+recovery in a separate session, pass the failed episode ID as
+`recovery_source`. Memory keeps the original evidence and the new station
+outcomes separate.
+
+The store defaults to `.rua/memory.sqlite3` and the registry to
+`.rua/skills`. Each package contains `skill.yaml` and `procedure.md`.
+An optional `embodiments/<name>.yaml` reference supplies geometry-specific
+guidance and observation bindings when the caller selects that embodiment.
+The station still owns motion admission and safety. See the
+[MuJoCo fixture](../../examples/mujoco_sim/README.md#pick-and-place-benchmark)
+for a simulator-scored example.
+
 Advanced clients can compile action sequences before acquiring control with
 `StationClient.compile_action_sequence(source)`, inspect retained artifacts with
 `inspect_compilation(id)`, and submit them with `Lease.start_compiled_execution(id)`.

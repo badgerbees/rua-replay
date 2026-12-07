@@ -51,6 +51,14 @@ VIEWER_LANES = TYPESCRIPT_LANES | {"viewer"}
 PYTHON_LANES = {"comments", "python"}
 
 FILE_LANES = {
+    ".github/actions/setup-check-node/action.yml": {"documentation", "typescript"},
+    ".github/actions/setup-check-rust-python/action.yml": {"python", "station"},
+    ".github/actions/setup-check-station/action.yml": {"station"},
+    ".github/actionlint.yaml": {"documentation"},
+    ".github/scripts/check_lanes.py": {"comments", "documentation"},
+    ".github/workflows/check.yml": {"documentation", "comments", "python", "station"},
+    ".github/workflows/publish.yml": {"documentation"},
+    "docs/benchmarks/summarize.py": {"documentation", "python"},
     "THIRD_PARTY_NOTICES.md": {"documentation", "wheel"},
     "licenses/media-notices.md": {"documentation", "wheel"},
     "station/Cargo.toml": STATION_LANES | {"contracts"},
@@ -107,6 +115,8 @@ def file_lanes(filename: str) -> set[str]:
     path = PurePosixPath(filename)
     if filename in FILE_LANES:
         return FILE_LANES[filename]
+    if path.is_relative_to("docs"):
+        return {"documentation"}
     if path.suffix == ".md" or filename == ".markdownlint-cli2.jsonc":
         return {"documentation"}
     if filename in TYPESCRIPT_CONFIG:

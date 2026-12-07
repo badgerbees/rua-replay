@@ -1,0 +1,47 @@
+id: pick_and_place_obstacle
+description: 'Refines recovery-a0e3917287ac4282a0adedb0fefc7964: recover an unplaced
+  block after a failed grasp check, verify the grasp before transfer, route above
+  the obstacle, and place the block in its tray.'
+preconditions:
+- observation: placed
+  equals: false
+parameters:
+  block_approach:
+    observation: block_position_metres
+    offset_metres:
+    - 0.0
+    - 0.0
+    - 0.055
+  obstacle_clearance:
+    observation: obstacle_position_metres
+    offset_metres:
+    - 0.0
+    - 0.0
+    - 0.058
+  tray_approach:
+    observation: tray_position_metres
+    offset_metres:
+    - 0.0
+    - 0.0
+    - 0.069
+  tray_release:
+    observation: tray_position_metres
+    offset_metres:
+    - 0.0
+    - 0.0
+    - 0.025
+postconditions:
+- observation: placed
+  equals: true
+- observation: grasped
+  equals: false
+version: 2
+refines: recovery-a0e3917287ac4282a0adedb0fefc7964
+bailout:
+  consecutive_failures: 2
+program:
+  pickup_approach: block_approach
+  lift_clearance: obstacle_clearance
+  transfer: [tray_approach]
+  release: tray_release
+  retreat: tray_approach

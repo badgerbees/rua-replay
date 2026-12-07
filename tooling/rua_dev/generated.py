@@ -42,8 +42,9 @@ def check_generated_files_preserving_checkout(
         _copy_tree(checkout, scratch)
         with contextlib.chdir(scratch):
             regenerate()
+            # WHY: Git and the Windows text writers can use different line endings.
             generated = {
-                path: (scratch / path).read_bytes()
+                path: (scratch / path).read_bytes().replace(b"\r\n", b"\n")
                 if (scratch / path).is_file()
                 else None
                 for path in paths
@@ -103,4 +104,4 @@ def _committed_content(path: Path) -> bytes | None:
     result = subprocess.run(
         ["git", "show", f"HEAD:{path.as_posix()}"], capture_output=True
     )
-    return result.stdout if result.returncode == 0 else None
+    return result.stdout.replace(b"\r\n", b"\n") if result.returncode == 0 else None

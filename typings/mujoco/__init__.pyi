@@ -18,6 +18,9 @@ class mjtLimited(Enum):
     mjLIMITED_TRUE = 1
     mjLIMITED_AUTO = 2
 
+class mjtRndFlag:
+    mjRND_REFLECTION: int
+
 class MjsCompiler:
     fusestatic: bool
     boundmass: float
@@ -59,11 +62,20 @@ class _JointView:
 class _ActuatorView:
     id: int
 
+class _GeomView:
+    id: int
+
+class _Contact:
+    geom1: int
+    geom2: int
+    efc_address: int
+
 class _SiteView:
     id: int
 
 class _BodyView:
     name: str
+    id: int
 
 class _NumericView:
     data: np.ndarray
@@ -76,7 +88,7 @@ class MjModel:
     mesh_vertadr: np.ndarray
     mesh_vert: np.ndarray
     mesh_vertnum: np.ndarray
-    def body(self, index: int) -> _BodyView: ...
+    def body(self, index: int | str) -> _BodyView: ...
     @classmethod
     def from_xml_path(cls, path: str) -> MjModel: ...
     def site(self, name: str) -> _SiteView: ...
@@ -89,9 +101,12 @@ class MjModel:
     jnt_limited: np.ndarray
     jnt_range: np.ndarray
     def joint(self, name: str) -> _JointView: ...
+    def geom(self, name: str) -> _GeomView: ...
     def actuator(self, name: str) -> _ActuatorView: ...
 
 class MjData:
+    contact: Sequence[_Contact]
+    time: float
     geom_xmat: np.ndarray
     geom_xpos: np.ndarray
     site_xpos: np.ndarray
@@ -122,16 +137,26 @@ class MjsBody(MjsElement):
     ) -> object: ...
     def add_frame(self, *, pos: Sequence[float], quat: Sequence[float]) -> MjsFrame: ...
     def first_body(self) -> MjsBody: ...
+    def add_freejoint(self, *, name: str) -> MjsJoint: ...
     def add_geom(
-        self, *, type: mjtGeom, size: Sequence[float], rgba: Sequence[float]
-    ) -> object: ...
+        self,
+        *,
+        name: str = ...,
+        type: mjtGeom,
+        size: Sequence[float],
+        rgba: Sequence[float],
+        pos: Sequence[float] = ...,
+        mass: float = ...,
+        friction: Sequence[float] = ...,
+    ) -> MjsGeom: ...
     def add_camera(
         self,
         *,
         name: str,
         pos: Sequence[float],
-        quat: Sequence[float],
+        quat: Sequence[float] = ...,
         fovy: float,
+        xyaxes: Sequence[float] = ...,
     ) -> object: ...
 
 class MjSpec:
@@ -157,10 +182,14 @@ class MjvCamera:
     elevation: float
 
 class Renderer:
+    scene: _RenderScene
     def __init__(self, model: MjModel, height: int, width: int) -> None: ...
     def update_scene(self, data: MjData, camera: MjvCamera | str | int) -> None: ...
     def render(self) -> np.ndarray: ...
     def close(self) -> None: ...
+
+class _RenderScene:
+    flags: np.ndarray
 
 def mju_mat2Quat(quat: np.ndarray, mat: np.ndarray) -> None: ...
 def mj_forward(model: MjModel, data: MjData) -> None: ...

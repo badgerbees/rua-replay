@@ -20,7 +20,7 @@ from anthropic.types.content_block_param import ContentBlockParam
 from pydantic import TypeAdapter
 
 from hebbian_rua.client.llm.recovery import capture_when_ready
-from hebbian_rua.client.llm.robot_tools import RobotTools
+from hebbian_rua.client.llm.robot_tools import RobotToolSession
 from hebbian_rua.client.llm.tool_turn import (
     ModelObservation,
     RobotToolTurn,
@@ -38,7 +38,7 @@ class AnthropicRobotTools:
     toolsets, route calls yourself using the provider-neutral RobotTools API.
     """
 
-    def __init__(self, robot: RobotTools) -> None:
+    def __init__(self, robot: RobotToolSession) -> None:
         self.robot = robot
 
     @property
@@ -110,7 +110,7 @@ class AnthropicRobotTools:
 class AnthropicThreadRobotTools:
     """Translate robot tools and new inputs for the SDK's Messages thread helper."""
 
-    def __init__(self, robot: RobotTools) -> None:
+    def __init__(self, robot: RobotToolSession) -> None:
         self.robot = robot
 
     @property

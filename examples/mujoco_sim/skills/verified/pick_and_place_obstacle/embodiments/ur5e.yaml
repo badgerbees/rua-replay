@@ -1,0 +1,46 @@
+guidance: "Use a downward approach with 0\xB0 jaw yaw. The successful UR5e twin approached\
+  \ above the live block XY using block_approach, opened to 0.65, descended over the\
+  \ same XY to the live block center Z, and closed to 0.0. Do not guess a deeper grasp.\
+  \ Set max_joint_speed_degrees_per_second to 24 on every motion step. Lift vertically\
+  \ at the grasp XY in one motion to 0.220 m and confirm the block rose with both\
+  \ jaws before lateral transfer. The demonstrated carry path went directly across\
+  \ to the live tray XY at 0.220 m with the same yaw. Preview this carry and check\
+  \ obstacle clearance before traversing. Use the obstacle-centered clearance waypoint\
+  \ only if a checked detour is needed, since that XY anchor was an interpolation\
+  \ rather than a commanded twin waypoint. Lower to tray_release and open to 1.0.\
+  \ Verify placement and release from live observations. Reacquire the block from\
+  \ its live pose if the lift check fails. In this fixture, a pause between lift verification\
+  \ and transfer can lose the grasp even at a low height. Use execute_skill_placement\
+  \ to check the lift and start the crossover within the same tool call. Use the 24\
+  \ degree per second limit for arm poses and leave gripper commands at the station\
+  \ default speed."
+parameters:
+  block_approach:
+    observation: block_position_metres
+    offset_metres:
+    - 0.0
+    - 0.0
+    - 0.05829
+  obstacle_clearance:
+    observation: obstacle_position_metres
+    offset_metres:
+    - 0.0
+    - 0.0
+    - 0.203
+  tray_approach:
+    observation: tray_position_metres
+    offset_metres:
+    - 0.0
+    - 0.0
+    - 0.214
+  tray_release:
+    observation: tray_position_metres
+    offset_metres:
+    - 0.0
+    - 0.0
+    - 0.04
+clearance_checks:
+  block_approach: 0.0
+  obstacle_clearance: 0.0
+  tray_approach: 0.0
+  tray_release: 0.0

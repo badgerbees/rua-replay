@@ -12,9 +12,11 @@ ALLOWED_THIRD_PARTY = {
     "pydantic": "pydantic",
     "dotenv": "python-dotenv",
 }
+PROCEDURAL_MEMORY_DEPENDENCIES = {"pyyaml"}
 PROVIDER_ADAPTER_IMPORTS = {
     "anthropic.py": "anthropic",
     "gemini.py": "google",
+    "hybrid.py": "openai",
     "openai.py": "openai",
 }
 HEAVY_MODULES = (
@@ -23,6 +25,7 @@ HEAVY_MODULES = (
     "cv2",
     "livekit",
     "fastapi",
+    "yaml",
     # INVARIANT: The LLM layer is provider-neutral.
     "anthropic",
     "openai",
@@ -62,13 +65,13 @@ def test_the_client_imports_only_the_standard_library_and_its_declared_dependenc
         assert not unexpected, f"{path.relative_to(ROOT)} imports {sorted(unexpected)}"
 
 
-def test_the_declared_dependencies_are_exactly_what_the_client_may_import() -> None:
+def test_the_declared_dependencies_belong_to_the_client_or_procedural_memory() -> None:
     project = tomllib.loads((DISTRIBUTION_DIRECTORY / "pyproject.toml").read_text())
     names = {
         entry.split(">")[0].split("=")[0].split("<")[0].strip()
         for entry in project["project"]["dependencies"]
     }
-    assert names == set(ALLOWED_THIRD_PARTY.values())
+    assert names == set(ALLOWED_THIRD_PARTY.values()) | PROCEDURAL_MEMORY_DEPENDENCIES
 
 
 def test_importing_the_client_loads_no_robot_solver_or_video_stack() -> None:

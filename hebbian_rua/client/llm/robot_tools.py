@@ -5,7 +5,7 @@ from base64 import b64decode
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from copy import copy, deepcopy
 from dataclasses import dataclass, field, replace
-from typing import Self, assert_never
+from typing import Protocol, Self, assert_never
 
 from pydantic import TypeAdapter
 
@@ -78,6 +78,38 @@ class CapturedObservation:
 
 
 _history = TypeAdapter(SequenceImageHistory | None)
+
+
+class RobotToolSession(Protocol):
+    """A provider adapter's view of the robot and its tools."""
+
+    @property
+    def station(self) -> StationClient: ...
+
+    @property
+    def arm(self) -> str: ...
+
+    @property
+    def tools(self) -> list[RobotToolSpec]: ...
+
+    async def observe(self, note: str = "") -> RobotObservation: ...
+
+    async def capture(
+        self,
+        note: str = "",
+        extra_lines: Sequence[str] = (),
+        *,
+        wait_milliseconds: int | None = None,
+    ) -> CapturedObservation: ...
+
+    async def execute(
+        self,
+        calls: Sequence[RobotToolCall],
+        wrap: CallWrapper | None = None,
+        *,
+        expected_revision: int | None = None,
+        expected_revisions: Mapping[str, int] | None = None,
+    ) -> list[RobotToolResult]: ...
 
 
 class RobotTools:

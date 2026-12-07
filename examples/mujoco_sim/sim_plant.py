@@ -153,6 +153,8 @@ def serve_plants(
     socket_directory: Path,
     *,
     after_step: Callable[[], None] | None = None,
+    after_substep: Callable[[], None] | None = None,
+    park_until_powered: bool = False,
     connect_timeout_seconds: float = 60.0,
 ) -> None:
 
@@ -174,10 +176,16 @@ def serve_plants(
             )
             for name, arm in arms.items()
         ]
+        if park_until_powered and len(connections) != 1:
+            raise ValueError("The pick-and-place startup brake requires one arm")
+        parked = connections[0] if park_until_powered else None
+        parked_positions = data.qpos[parked.joint_addresses].copy() if parked else None
         simulated_seconds = 0.0
         try:
             while True:
                 steps = [connection.transport.read_step() for connection in connections]
+                if parked is not None and steps[0].powered:
+                    parked = None
                 for connection, step in zip(connections, steps, strict=True):
                     _apply(data, connection, step, simulated_seconds)
                 substeps = max(1, round(steps[0].seconds / model.opt.timestep))
@@ -185,6 +193,13 @@ def serve_plants(
                     for connection in connections:
                         _deliver(data, connection, simulated_seconds)
                     mujoco.mj_step(model, data)
+                    if parked is not None:
+                        # WHY: Startup latency must not drop the unpowered SO-101 onto the obstacle.
+                        data.qpos[parked.joint_addresses] = parked_positions
+                        data.qvel[parked.velocity_addresses] = 0
+                        mujoco.mj_forward(model, data)
+                    if after_substep is not None:
+                        after_substep()
                     simulated_seconds += model.opt.timestep
                 if after_step is not None:
                     after_step()

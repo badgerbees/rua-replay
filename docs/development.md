@@ -6,22 +6,20 @@ restart instructions.
 
 ## Validation details
 
-The [Check workflow](../.github/workflows/check.yml) runs on Namespace. Pull
-requests and pushes to `main` select checks by changed path. Scheduled and
-manual runs execute the full suite, as do runs with an unavailable change
-range. Pull requests can reuse
-[Cache Volumes](https://namespace.so/docs/solutions/github-actions/caching), and
-only `main` can persist cache updates. The required `integration` check waits for
-the selected station, generated-contract, and installed-wheel jobs. A
-viewer-only change runs the live viewer tests against a simulated station.
-The station and wheel jobs maintain separate cache volumes so either can
-persist updates when it runs alone.
+[rua-replay CI](../.github/workflows/check.yml) runs on standard GitHub-hosted
+runners. Pull requests and pushes to `main` select checks by changed path.
+Manual runs and runs without a valid change range execute the full suite.
+The `integration` check waits for the selected station, generated-contract,
+and installed-wheel jobs. A station change also runs the offline SO-101 and
+UR5e skill transfer smoke test. A viewer-only change runs the live viewer tests
+against a simulated station.
 
 Station tests exercise the packed TypeScript SDK against a deterministic
 station and camera. The wheel check verifies the assembled distribution's
 installed commands, assets, SDK, and simulator socket. The check workflow uses
 the fast Python extension settings and disables release link-time optimization
-for the CI wheel. Publishing uses the production profiles.
+for the CI wheel. [rua-replay releases](releasing.md) attach source and demo assets
+to the project’s GitHub Release.
 
 Run `cargo test --locked -p hebbian-rua` for SDK unit, HTTP, and event-stream
 tests. The tests that exercise the SDK and CLI against a real simulated

@@ -1,8 +1,9 @@
-# Hebbian Robot-Use Agents (RUA) documentation
+# rua-replay documentation
 
-RUA lets an LLM observe and control SO-101 robot arms through a station and
-client SDKs. Start with a physical arm or run the MuJoCo simulator, then use an
-example or SDK to build your own agent loop.
+rua-replay adds procedural memory, simulator twin recovery, and replay-verified
+skills to robot-use agents. Start with the
+[cross-arm quickstart](../README.md#quickstart) or explore the station and SDK
+guides below.
 
 ## Get started
 
@@ -29,6 +30,8 @@ reports what happened for the model’s next turn.
 
 - [Write your own loop](write-your-own-loop.md): use the client with your own
   input, planner or model.
+- [Write a skill](write-a-skill.md) and wire its promotion into your simulator
+  replay.
 - Client libraries: [Python](../hebbian_rua/client/README.md),
   [TypeScript](../typescript-client/README.md), and [Rust](../sdk/README.md).
   Connect to a station and use its typed API and model tools.

@@ -1,0 +1,68 @@
+name = "ur5e-menagerie-pick-place"
+description = """
+MuJoCo Menagerie UR5e with six revolute arm joints and a symmetric parallel gripper.
+World +X is forward, +Y left and +Z up. The tool frame is at the finger tips.
+Tool +Z points towards the target and the jaws close along local X.
+Gripper opening 0 is closed and 1 is open. Confirm grasp from live block observations.
+Use station previews to check reachability and link clearance.
+"""
+driver = "simulator"
+arms = ["arm"]
+urdf = "ur5e.urdf"
+urdf_naming = "plain"
+joint_names = ["shoulder_pan_joint", "shoulder_lift_joint", "elbow_joint", "wrist_1_joint", "wrist_2_joint", "wrist_3_joint"]
+tool_frame = "tool"
+jaw_closing_axis = "x"
+self_collision_check = true
+
+[base_poses.arm]
+position_meters = [-0.30, 0.0, 0.0]
+yaw_radians = 0.0
+
+[rest_reference]
+# WHY: This elbow branch starts above the workpiece with the jaws pointing down.
+joint_positions_radians = [0.114660, -2.169796, -1.320688, 1.919688, -1.570796, 0.114660]
+joint_tolerances_radians = [0.12, 0.12, 0.12, 0.12, 0.12, 0.12]
+
+[surface_guard]
+surface_height_meters = 0.0
+leeway_meters = 0.002
+
+[control]
+frequency_hertz = 50
+loop_deadline_seconds = 0.2
+
+[tracking]
+following_lag_seconds = 0.18
+static_margin_radians = 0.08
+settled_error_radians = 0.018
+settle_dwell_seconds = 0.18
+settle_timeout_seconds = 2
+
+[trajectory]
+acceleration_limit = 3.0
+jerk_limit = 30.0
+
+[motion]
+default_joint_speed = 1.0
+max_joint_speed = 1.5
+
+[enable]
+preflight_drift_limit_radians = 0.02
+enable_drift_limit_radians = 0.05
+
+[guard]
+heartbeat_timeout_seconds = 0.5
+poll_seconds = 0.05
+hold_limit_seconds = 30
+
+[gripper]
+closed_position_radians = 0.0
+open_position_radians = 1.0
+force_fraction = 0.8
+position_tolerance_radians = 0.02
+contact_dwell_seconds = 0.2
+
+[effort]
+unit = "newton_metres"
+joint_effort_limits = [150.0, 150.0, 150.0, 28.0, 28.0, 28.0]
