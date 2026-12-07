@@ -4,7 +4,7 @@
 
 Caduceus uses a shared procedure and arm-specific bindings to turn live scene observations into station commands.
 
-[Demos](#watch-the-skill-transfer) · [Benchmarks](#benchmarks) · [Quickstart](#quickstart) · [CI](https://github.com/badgerbees/caduceus-rua/actions/workflows/check.yml)
+[Demos](#watch-the-skill-transfer) · [How it works](#how-it-works) · [Benchmarks](#benchmarks) · [Quickstart](#quickstart)
 
 ## Watch the skill transfer
 
@@ -13,21 +13,25 @@ Caduceus uses a shared procedure and arm-specific bindings to turn live scene ob
 | [![SO-101 picks and places a block in MuJoCo](docs/demos/so101.jpg)](docs/demos/so101.mp4) | [![UR5e picks and places a block in MuJoCo](docs/demos/ur5e.jpg)](docs/demos/ur5e.mp4) |
 | [SO-101 demo (MP4)](docs/demos/so101.mp4) | [UR5e demo (MP4)](docs/demos/ur5e.mp4) |
 
-Both clips execute the same verified [pick-and-place skill](examples/mujoco_sim/skills/verified/pick_and_place_obstacle/) in MuJoCo. The local runner reads the live block, tray, and obstacle poses, then resolves the skill’s waypoints using [`so101.yaml`](examples/mujoco_sim/skills/verified/pick_and_place_obstacle/embodiments/so101.yaml) or [`ur5e.yaml`](examples/mujoco_sim/skills/verified/pick_and_place_obstacle/embodiments/ur5e.yaml). It sends those moves through the station and checks grasp and placement from simulator feedback. Both arms placed the block with zero obstacle contacts.
+Both clips run the same [pick-and-place skill](examples/mujoco_sim/skills/verified/pick_and_place_obstacle/) in MuJoCo. The UR5e benchmark’s model calls the same local transfer tool used in the UR5e clip. To see the runner resolve waypoints for different starting positions, add `--so101-seed 16 --ur5e-seed 23` to the offline quickstart. [Demo runner](examples/mujoco_sim/verify_skill_transfer.py)
 
-The UR5e benchmark’s model calls the same local transfer tool that the demo invokes directly. To see the runner recompute waypoints for new starting positions, add `--so101-seed 16 --ur5e-seed 23` to the offline quickstart. [Demo runner source](examples/mujoco_sim/verify_skill_transfer.py)
+## How it works
 
-## The learning loop
-
-![Live scene observations and the arm profile resolve a verified skill. A bailout records the scene for twin recovery, replay, and promotion into the verified catalog.](docs/demos/skill-loop.svg)
-
-Recovery starts after a bailout. Passing drafts return to the verified catalog for future episodes. The Rust station owns motion admission and joint limits throughout. [Safety invariants](docs/control-invariants.md)
+1. **Bind the skill to the scene.** The procedure describes the task. The runner reads the current block, tray, and obstacle poses and uses the [SO-101](examples/mujoco_sim/skills/verified/pick_and_place_obstacle/embodiments/so101.yaml) or [UR5e](examples/mujoco_sim/skills/verified/pick_and_place_obstacle/embodiments/ur5e.yaml) binding to resolve the arm’s waypoints.
+2. **Execute and check feedback.** The Rust station admits each move against its limits. The runner checks the grasp before transfer and verifies placement after release. [Safety invariants](docs/control-invariants.md)
+3. **Learn from a bailout.** SQLite records the failed episode. A simulator twin restores the scene so the system can try recoveries and draft an override from a successful trace. Promotion requires a collision-free replay, task postconditions, and a regression check on the original arm.
 
 ## Benchmarks
 
-[![Completion on matched MuJoCo layouts. SO-101 raw 8/10, verified v2 10/10. UR5e raw 3/5, unadapted v2 0/5, adapted v3 with local feedback 5/5. UR5e v3 averaged 2.0 model turns and $0.0122 API cost per success with a seven-run break-even.](docs/benchmarks/completion.svg)](docs/benchmarks/README.md)
+**Successful placements in MuJoCo.** The block must settle in the tray after release with zero obstacle contacts.
 
-UR5e v3 combines the embodiment override with local grasp verification. All five held-out runs completed with zero obstacle contacts. [Full results, methodology, and per-layout data](docs/benchmarks/README.md)
+| Sol setup | SO-101 | UR5e |
+| --- | ---: | ---: |
+| Raw model | 8/10 | 3/5 |
+| SO-101 skill v2 | **10/10** | 0/5 |
+| UR5e skill v3 + local feedback | — | **5/5** |
+
+The UR5e result measures the embodiment override and local grasp verification together. On the five held-out layouts, that setup averaged **2.0 model turns** and **$0.0122 in API cost per success**. [Full metrics, trial data, and methodology](docs/benchmarks/README.md)
 
 ## Quickstart
 
