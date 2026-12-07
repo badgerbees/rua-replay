@@ -2,7 +2,7 @@
 
 **Learn a skill on one robot arm. Run it on another.**
 
-Caduceus uses a shared procedure and arm-specific bindings to turn live scene observations into station commands.
+An SO-101 and a UR5e can use the same pick-and-place skill. Caduceus checks where the block and tray are, then adjusts the moves for each arm’s gripper.
 
 [Demos](#watch-the-skill-transfer) · [How it works](#how-it-works) · [Benchmarks](#benchmarks) · [Quickstart](#quickstart)
 
