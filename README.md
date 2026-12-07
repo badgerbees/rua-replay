@@ -23,15 +23,17 @@ Both clips run the same [pick-and-place skill](examples/mujoco_sim/skills/verifi
 
 ## Benchmarks
 
-**Successful placements in MuJoCo.** The block must settle in the tray after release with zero obstacle contacts.
+We evaluated GPT-6.2 Sol in MuJoCo on 10 matched SO-101 layouts and five held-out UR5e layouts. A placement succeeds when the block settles in the tray after release with zero obstacle contacts.
 
-| Sol setup | SO-101 | UR5e |
-| --- | ---: | ---: |
-| Raw model | 8/10 | 3/5 |
-| SO-101 skill v2 | **10/10** | 0/5 |
-| UR5e skill v3 + local feedback | — | **5/5** |
+| Arm | Setup | Placed | Obstacle contacts | Turns/run | Cost/success |
+| --- | --- | ---: | ---: | ---: | ---: |
+| SO-101 | Raw Sol | 8/10 | 1 | 14.3 | $0.0881 |
+| SO-101 | Verified v2 | **10/10** | 0 | 7.9 | $0.0397 |
+| UR5e | Raw Sol | 3/5 | 1 | 16.2 | $0.1507 |
+| UR5e | SO-101 v2, unadapted | 0/5 | 18 | 16.8 | — |
+| UR5e | Verified v3 + local feedback | **5/5** | 0 | 2.0 | $0.0122 |
 
-The UR5e result measures the embodiment override and local grasp verification together. On the five held-out layouts, that setup averaged **2.0 model turns** and **$0.0122 in API cost per success**. [Full metrics, trial data, and methodology](docs/benchmarks/README.md)
+**What transferred.** The task procedure was shared across both arms. On UR5e, v3 used a higher carry route and checked the grasp and started the transfer within one tool call. The benchmark measures the override and local feedback together. At the observed completion rates and API costs, the estimated break-even against raw Sol on UR5e was **7 runs**, including the cost of building and verifying v3. [Per-layout results, methodology, and cost calculation](docs/benchmarks/README.md)
 
 ## Quickstart
 
