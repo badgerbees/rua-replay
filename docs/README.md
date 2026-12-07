@@ -1,6 +1,6 @@
-# Caduceus RUA documentation
+# rua-replay documentation
 
-Caduceus adds procedural memory, simulator twin recovery, and replay-verified
+rua-replay adds procedural memory, simulator twin recovery, and replay-verified
 skills to robot-use agents. Start with the
 [cross-arm quickstart](../README.md#quickstart) or explore the station and SDK
 guides below.

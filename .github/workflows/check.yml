@@ -1,4 +1,4 @@
-name: Caduceus CI
+name: rua-replay CI
 
 on:
   push:
@@ -18,7 +18,7 @@ env:
   CARGO_INCREMENTAL: '0'
 
 concurrency:
-  group: caduceus-ci-${{ github.event.pull_request.number || github.ref }}
+  group: rua-replay-ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:

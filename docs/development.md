@@ -6,7 +6,7 @@ restart instructions.
 
 ## Validation details
 
-[Caduceus CI](../.github/workflows/check.yml) runs on standard GitHub-hosted
+[rua-replay CI](../.github/workflows/check.yml) runs on standard GitHub-hosted
 runners. Pull requests and pushes to `main` select checks by changed path.
 Manual runs and runs without a valid change range execute the full suite.
 The `integration` check waits for the selected station, generated-contract,
@@ -18,7 +18,7 @@ Station tests exercise the packed TypeScript SDK against a deterministic
 station and camera. The wheel check verifies the assembled distribution's
 installed commands, assets, SDK, and simulator socket. The check workflow uses
 the fast Python extension settings and disables release link-time optimization
-for the CI wheel. [Caduceus releases](releasing.md) attach source and demo assets
+for the CI wheel. [rua-replay releases](releasing.md) attach source and demo assets
 to the project’s GitHub Release.
 
 Run `cargo test --locked -p hebbian-rua` for SDK unit, HTTP, and event-stream

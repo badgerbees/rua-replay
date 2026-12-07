@@ -102,7 +102,7 @@ async def main(
         "so101": (PICK_PLACE_PROFILE, so101_seed),
         "ur5e": (ur5e_profile, ur5e_seed),
     }
-    with TemporaryDirectory(prefix="caduceus-verify-") as directory:
+    with TemporaryDirectory(prefix="rua-replay-verify-") as directory:
         scratch = Path(directory)
         async with asyncio.TaskGroup() as group:
             tasks = {

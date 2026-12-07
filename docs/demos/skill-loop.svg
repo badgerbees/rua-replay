@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" role="img" aria-labelledby="title description">
-  <title id="title">Caduceus live execution and recovery loop</title>
+  <title id="title">rua-replay live execution and recovery loop</title>
   <desc id="description">Live observations resolve the shared skill against the selected arm profile. The station executes and verifies the task. A bailout records the episode for twin recovery and replay. A passing draft updates the verified skill catalog.</desc>
   <defs>
     <marker id="live-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">

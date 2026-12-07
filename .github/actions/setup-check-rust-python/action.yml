@@ -21,8 +21,8 @@ runs:
         path: |
           ~/.cargo/registry
           ~/.cargo/git
-        key: caduceus-cargo-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
-        restore-keys: caduceus-cargo-${{ runner.os }}-${{ runner.arch }}-
+        key: rua-replay-cargo-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+        restore-keys: rua-replay-cargo-${{ runner.os }}-${{ runner.arch }}-
     - name: Sync the Python environment
       shell: bash
       env:

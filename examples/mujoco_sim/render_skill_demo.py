@@ -91,7 +91,7 @@ def render(trajectory: Path, output: Path, arm: str, seed: int) -> None:
                 renderer.update_scene(data, camera)
                 canvas.paste(Image.fromarray(renderer.render()), (0, HEADER_HEIGHT))
                 draw.text(
-                    (22, 12), "CADUCEUS RUA  /  SIMULATION", fill="#83dfca", font=small
+                    (22, 12), "RUA-REPLAY  /  SIMULATION", fill="#83dfca", font=small
                 )
                 draw.text((22, 36), label, fill="#f3f7fc", font=heading)
                 draw.text(

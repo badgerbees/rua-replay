@@ -18,8 +18,8 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://github.com/badgerbees/caduceus-rua"
-Documentation = "https://github.com/badgerbees/caduceus-rua#readme"
+Repository = "https://github.com/badgerbees/rua-replay"
+Documentation = "https://github.com/badgerbees/rua-replay#readme"
 
 [project.optional-dependencies]
 openai = [

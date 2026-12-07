@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="docs/Impulse1_Logo.jpeg" width="144" alt="Caduceus RUA logo">
+  <img src="docs/Impulse1_Logo.jpeg" width="144" alt="rua-replay logo">
 </p>
 
-<h1 align="center">Caduceus RUA ☤</h1>
+<h1 align="center">rua-replay</h1>
 
 <p align="center">Learn a skill on one robot arm. Run it on another.</p>
 
-Caduceus brings the **Hermes Agent loop** to robotics. When a robot gets stuck, Caduceus records the failure, tries a fix in simulation, and saves it as a skill once it passes replay. An SO-101 and a UR5e can use that same skill to move a block into a tray, adjusting the moves to where the objects are and how each arm grips the block.
+rua-replay brings the **Hermes Agent loop** to robotics. When a robot gets stuck, rua-replay records the failure, tries a fix in simulation, and saves it as a skill once it passes replay. An SO-101 and a UR5e can use that same skill to move a block into a tray, adjusting the moves to where the objects are and how each arm grips the block.
 
 [Demos](#watch-the-skill-transfer) · [How it works](#how-it-works) · [Benchmarks](#benchmarks) · [Quickstart](#quickstart)
 
@@ -17,8 +17,6 @@ https://github.com/user-attachments/assets/fa313518-7f69-4ecb-85bd-1a02fd09b736
 [Download the comparison (MP4)](docs/demos/side-by-side.mp4)
 
 Both arms run the same [pick-and-place skill](examples/mujoco_sim/skills/verified/pick_and_place_obstacle/) in MuJoCo. The UR5e benchmark’s model calls the same local transfer tool used by the UR5e in the video. To see the runner resolve waypoints for different starting positions, add `--so101-seed 16 --ur5e-seed 23` to the offline quickstart. [Demo runner](examples/mujoco_sim/verify_skill_transfer.py)
-
-In the UR5e clip, the block falls into the tray before the arm finishes descending. The scorer counts a placement when the block is released and settles in the tray with zero obstacle contacts.
 
 ## How it works
 

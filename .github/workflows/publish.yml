@@ -1,4 +1,4 @@
-name: Caduceus Release
+name: rua-replay Release
 
 on:
   release:
@@ -21,14 +21,14 @@ jobs:
         run: |
           python3 docs/benchmarks/summarize.py
           mkdir dist
-          git archive --format=tar.gz --prefix=caduceus-rua/ -o dist/caduceus-rua-source.tar.gz HEAD
-          git archive --format=zip --prefix=caduceus-rua/ -o dist/caduceus-rua-demos.zip HEAD docs/demos docs/benchmarks
+          git archive --format=tar.gz --prefix=rua-replay/ -o dist/rua-replay-source.tar.gz HEAD
+          git archive --format=zip --prefix=rua-replay/ -o dist/rua-replay-demos.zip HEAD docs/demos docs/benchmarks
           cd dist
-          sha256sum caduceus-rua-source.tar.gz caduceus-rua-demos.zip > SHA256SUMS
+          sha256sum rua-replay-source.tar.gz rua-replay-demos.zip > SHA256SUMS
           sha256sum -c SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: caduceus-rua-release
+          name: rua-replay-release
           path: dist/
           if-no-files-found: error
 
@@ -43,7 +43,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: caduceus-rua-release
+          name: rua-replay-release
           path: dist
       - name: Upload release assets
         working-directory: dist
@@ -53,4 +53,4 @@ jobs:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           sha256sum -c SHA256SUMS
-          gh release upload --clobber -- "$RELEASE_TAG" caduceus-rua-source.tar.gz caduceus-rua-demos.zip SHA256SUMS
+          gh release upload --clobber -- "$RELEASE_TAG" rua-replay-source.tar.gz rua-replay-demos.zip SHA256SUMS
